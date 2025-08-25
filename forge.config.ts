@@ -1,8 +1,6 @@
 import type { ForgeConfig } from '@electron-forge/shared-types';
 import { MakerSquirrel } from '@electron-forge/maker-squirrel';
 import { MakerZIP } from '@electron-forge/maker-zip';
-import { MakerDeb } from '@electron-forge/maker-deb';
-import { MakerRpm } from '@electron-forge/maker-rpm';
 import { VitePlugin } from '@electron-forge/plugin-vite';
 import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
@@ -10,9 +8,34 @@ import { FuseV1Options, FuseVersion } from '@electron/fuses';
 const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
+    name: 'photobooth',
+    appBundleId: 'com.plabs.photobooth',
+    appCategoryType: 'public.app-category.productivity',
+    icon: 'assets/favicon', // Will use .ico on Windows
+    overwrite: true,
+    // Windows specific settings
+    win32metadata: {
+      CompanyName: 'plabs',
+      FileDescription: 'Photobooth - Webcam capture application',
+      ProductName: 'Photobooth',
+      InternalName: 'photobooth'
+    }
   },
   rebuildConfig: {},
-  makers: [new MakerSquirrel({}), new MakerZIP({}, ['darwin']), new MakerRpm({}), new MakerDeb({})],
+  makers: [
+    new MakerSquirrel({
+      // Windows installer configuration
+      name: 'photobooth',
+      authors: 'plabs',
+      description: 'Photobooth - Webcam capture application',
+      setupIcon: 'assets/favicon.ico', // Windows installer icon
+      noMsi: true // Generate .exe installer instead of .msi
+    }),
+    new MakerZIP({}, ['darwin']), // Keep ZIP for macOS
+    // Remove Linux makers since we're focusing on Windows
+    // new MakerRpm({}),
+    // new MakerDeb({})
+  ],
   plugins: [
     new VitePlugin({
       // `build` can specify multiple entry builds, which can be Main process, Preload scripts, Worker process, etc.
