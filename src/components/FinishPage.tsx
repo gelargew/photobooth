@@ -6,74 +6,88 @@ import { APP_CONFIG, ERROR_MESSAGES } from '../constants/config';
 import { usePhotoStore } from '../stores/photoStore';
 
 interface FinishPageProps {
-  onReturnHome: () => void;
+	onReturnHome: () => void;
 }
 
 export const FinishPage: React.FC<FinishPageProps> = ({ onReturnHome }) => {
-  const [countdown, setCountdown] = useState(APP_CONFIG.COUNTDOWN_DURATION);
-  const { capturedPhoto, isUploading, uploadSuccess, uploadError, setUploadStatus } = usePhotoStore();
+	const [countdown, setCountdown] = useState(APP_CONFIG.COUNTDOWN_DURATION);
+	const {
+		capturedPhoto,
+		isUploading,
+		uploadSuccess,
+		uploadError,
+		setUploadStatus,
+	} = usePhotoStore();
 
-  useEffect(() => {
-    // Start photo upload when component mounts
-    if (capturedPhoto) {
-      handlePhotoUpload();
-    }
-  }, [capturedPhoto]);
+	useEffect(() => {
+		// Start photo upload when component mounts
+		if (capturedPhoto) {
+			handlePhotoUpload();
+		}
+	}, [capturedPhoto]);
 
-  useEffect(() => {
-    // Start countdown immediately
-    const interval = setInterval(() => {
-      setCountdown(prev => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          onReturnHome();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+	useEffect(() => {
+		// Start countdown immediately
+		const interval = setInterval(() => {
+			setCountdown((prev) => {
+				if (prev <= 1) {
+					clearInterval(interval);
+					// onReturnHome();
+					return 0;
+				}
+				return prev - 1;
+			});
+		}, 1000);
 
-    return () => clearInterval(interval);
-  }, [onReturnHome]);
+		return () => clearInterval(interval);
+	}, [onReturnHome]);
 
-  const handlePhotoUpload = async () => {
-    setUploadStatus({ isUploading: true, uploadError: null });
-    
-    try {
-      const result = await uploadPhotoDraft(capturedPhoto);
-      
-      if (result.success) {
-        setUploadStatus({ uploadSuccess: true, isUploading: false });
-        console.log('Photo uploaded successfully:', result.data);
-      } else {
-        setUploadStatus({ uploadError: result.error || 'Upload failed', isUploading: false });
-      }
-    } catch (error) {
-      setUploadStatus({ uploadError: 'Network error occurred', isUploading: false });
-      console.error('Upload error:', error);
-    }
-  };
+	const handlePhotoUpload = async () => {
+		setUploadStatus({ isUploading: true, uploadError: null });
 
-  const retryUpload = () => {
-    handlePhotoUpload();
-  };
+		try {
+			const result = await uploadPhotoDraft(capturedPhoto);
 
-  return (
-    <div className="page finish-page">
-      <div className="content">
-        <Card variant="light">
-          <h1 className="title">Thank You!</h1>
-          <p className="subtitle">Your photo has been captured successfully</p>
-          <div className="countdown-container">
-            <p>Returning to home in {countdown} seconds...</p>
-            <div className="button-container">
-              <Button variant="blue" onClick={onReturnHome}>
-                Return Home Now
-              </Button>
-            </div>
-          </div>
-        </Card>
-      </div>
-    </div>
-  );
+			if (result.success) {
+				setUploadStatus({ uploadSuccess: true, isUploading: false });
+				console.log('Photo uploaded successfully:', result.data);
+			} else {
+				setUploadStatus({
+					uploadError: result.error || 'Upload failed',
+					isUploading: false,
+				});
+			}
+		} catch (error) {
+			setUploadStatus({
+				uploadError: 'Network error occurred',
+				isUploading: false,
+			});
+			console.error('Upload error:', error);
+		}
+	};
+
+	const retryUpload = () => {
+		handlePhotoUpload();
+	};
+
+	return (
+		<div className="page finish-page">
+			<div className="content">
+				<Card variant="light">
+					<h1 className="title">
+						Thank You!
+						<br />
+						Your moment is saved.
+					</h1>
+
+					<div className="countdown-container">
+						<p>Continue the fun by editing and customizing your photo at the tablet station outside the booth!</p>
+						<div className="countdown-number">
+							{countdown}
+						</div>
+					</div>
+				</Card>
+			</div>
+		</div>
+	);
 };
