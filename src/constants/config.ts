@@ -13,7 +13,7 @@ export const API_CONFIG = {
   get ENDPOINTS() {
     return {
       PHOTO_CREATE: `${this.BASE_URL}/api/photo/create`,
-      PHOTO_DRAFT_CREATE: `${this.BASE_URL}/api/photo-draft/create`
+      PHOTO_DRAFT_CREATE: `${this.BASE_URL}/api/photo-draft`
     };
   },
 
