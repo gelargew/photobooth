@@ -4,6 +4,7 @@ import { WebcamPage } from './WebcamPage';
 import { PreviewPage } from './PreviewPage';
 import { FinishPage } from './FinishPage';
 import { EditLandingPage } from './EditLandingPage';
+import { EditPage } from './EditPage';
 import { useNavigationStore } from '../stores/navigationStore';
 
 export const App: React.FC = () => {
@@ -21,6 +22,8 @@ export const App: React.FC = () => {
         return <FinishPage />;
       case 'edit-landing':
         return <EditLandingPage />;
+      case 'edit':
+        return <EditPage />;
       default:
         return null;
     }

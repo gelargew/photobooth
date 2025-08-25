@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type PageType = 'landing' | 'webcam' | 'preview' | 'finish' | 'edit-landing';
+export type PageType = 'landing' | 'webcam' | 'preview' | 'finish' | 'edit-landing' | 'edit';
 
 interface NavigationState {
   currentPage: PageType;
@@ -10,6 +10,7 @@ interface NavigationState {
   navigateToPreview: () => void;
   navigateToFinish: () => void;
   navigateToEditLanding: () => void;
+  navigateToEdit: () => void;
 }
 
 export const useNavigationStore = create<NavigationState>((set) => ({
@@ -20,4 +21,5 @@ export const useNavigationStore = create<NavigationState>((set) => ({
   navigateToPreview: () => set({ currentPage: 'preview' }),
   navigateToFinish: () => set({ currentPage: 'finish' }),
   navigateToEditLanding: () => set({ currentPage: 'edit-landing' }),
+  navigateToEdit: () => set({ currentPage: 'edit' }),
 }));
