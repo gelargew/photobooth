@@ -1,51 +1,50 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { LandingPage } from './LandingPage';
-
 import { WebcamPage } from './WebcamPage';
 import { PreviewPage } from './PreviewPage';
 import { FinishPage } from './FinishPage';
 import { EditLandingPage } from './EditLandingPage';
-
-type PageType = 'landing' | 'webcam' | 'preview' | 'finish' | 'edit-landing';
+import { useNavigationStore } from '../stores/navigationStore';
+import { usePhotoStore } from '../stores/photoStore';
 
 export const App: React.FC = () => {
-  const [currentPage, setCurrentPage] = useState<PageType>('landing');
-  const [capturedPhoto, setCapturedPhoto] = useState<string>('');
+  const { currentPage, navigateToWebcam, navigateToPreview, navigateToFinish, navigateToLanding, navigateToEditLanding } = useNavigationStore();
+  const { capturedPhoto, setCapturedPhoto, clearPhoto } = usePhotoStore();
 
   const handleStartFromLanding = () => {
-    setCurrentPage('webcam');
+    navigateToWebcam();
   };
 
   const handleEditFromLanding = () => {
-    setCurrentPage('edit-landing');
+    navigateToEditLanding();
   };
 
 
 
   const handlePhotoCapture = (photoData: string) => {
     setCapturedPhoto(photoData);
-    setCurrentPage('preview');
+    navigateToPreview();
   };
 
   const handleFinish = () => {
-    setCurrentPage('finish');
+    navigateToFinish();
   };
 
   const handleRetake = () => {
-    setCurrentPage('webcam');
+    navigateToWebcam();
   };
 
   const handleReturnHome = () => {
-    setCapturedPhoto('');
-    setCurrentPage('landing');
+    clearPhoto();
+    navigateToLanding();
   };
 
   const handleGoBack = () => {
-    setCurrentPage('landing');
+    navigateToLanding();
   };
 
   const handleStartFromEdit = () => {
-    setCurrentPage('webcam');
+    navigateToWebcam();
   };
 
   const renderCurrentPage = () => {
@@ -76,7 +75,6 @@ export const App: React.FC = () => {
       case 'finish':
         return (
           <FinishPage 
-            capturedPhoto={capturedPhoto}
             onReturnHome={handleReturnHome}
           />
         );

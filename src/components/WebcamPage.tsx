@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useWebcam } from '../hooks/useWebcam';
 import Button from './Button';
 import { Camera } from 'lucide-react';
 import { APP_CONFIG } from '../constants/config';
+import { useWebcamStore } from '../stores/webcamStore';
 
 interface WebcamPageProps {
   onPhotoCapture: (photoData: string) => void;
@@ -10,9 +11,8 @@ interface WebcamPageProps {
 }
 
 export const WebcamPage: React.FC<WebcamPageProps> = ({ onPhotoCapture, onGoBack }) => {
-  const { videoRef, isWebcamActive, isLoading, error, initializeWebcam, stopWebcam, capturePhoto, retryWebcam } = useWebcam();
-  const [countdown, setCountdown] = useState<number | null>(null);
-  const [isCapturing, setIsCapturing] = useState(false);
+  const { videoRef, initializeWebcam, stopWebcam, capturePhoto, retryWebcam } = useWebcam();
+  const { isWebcamActive, isLoading, error, countdown, isCapturing, setCountdown, setCapturing } = useWebcamStore();
 
   useEffect(() => {
     // Initialize webcam when component mounts
@@ -26,23 +26,23 @@ export const WebcamPage: React.FC<WebcamPageProps> = ({ onPhotoCapture, onGoBack
   const handleRecord = () => {
     if (!isWebcamActive || isCapturing) return;
 
-    setIsCapturing(true);
+    setCapturing(true);
     setCountdown(APP_CONFIG.CAPTURE_COUNTDOWN);
 
     const countdownInterval = setInterval(() => {
-      setCountdown(prev => {
-        if (prev === null || prev <= 1) {
+      setCountdown(prevCountdown => {
+        if (prevCountdown === null || prevCountdown <= 1) {
           clearInterval(countdownInterval);
           // Capture photo
           const photoData = capturePhoto();
           if (photoData) {
             onPhotoCapture(photoData);
           }
-          setIsCapturing(false);
+          setCapturing(false);
           setCountdown(null);
           return null;
         }
-        return prev - 1;
+        return prevCountdown - 1;
       });
     }, 1000);
   };

@@ -3,17 +3,15 @@ import Card from './Card';
 import Button from './Button';
 import { uploadPhotoDraft } from '../services/photoApi';
 import { APP_CONFIG, ERROR_MESSAGES } from '../constants/config';
+import { usePhotoStore } from '../stores/photoStore';
 
 interface FinishPageProps {
-  capturedPhoto: string;
   onReturnHome: () => void;
 }
 
-export const FinishPage: React.FC<FinishPageProps> = ({ capturedPhoto, onReturnHome }) => {
+export const FinishPage: React.FC<FinishPageProps> = ({ onReturnHome }) => {
   const [countdown, setCountdown] = useState(APP_CONFIG.COUNTDOWN_DURATION);
-  const [isUploading, setIsUploading] = useState(false);
-  const [uploadSuccess, setUploadSuccess] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const { capturedPhoto, isUploading, uploadSuccess, uploadError, setUploadStatus } = usePhotoStore();
 
   useEffect(() => {
     // Start photo upload when component mounts
@@ -39,23 +37,20 @@ export const FinishPage: React.FC<FinishPageProps> = ({ capturedPhoto, onReturnH
   }, [onReturnHome]);
 
   const handlePhotoUpload = async () => {
-    setIsUploading(true);
-    setUploadError(null);
+    setUploadStatus({ isUploading: true, uploadError: null });
     
     try {
       const result = await uploadPhotoDraft(capturedPhoto);
       
       if (result.success) {
-        setUploadSuccess(true);
+        setUploadStatus({ uploadSuccess: true, isUploading: false });
         console.log('Photo uploaded successfully:', result.data);
       } else {
-        setUploadError(result.error || 'Upload failed');
+        setUploadStatus({ uploadError: result.error || 'Upload failed', isUploading: false });
       }
     } catch (error) {
-      setUploadError('Network error occurred');
+      setUploadStatus({ uploadError: 'Network error occurred', isUploading: false });
       console.error('Upload error:', error);
-    } finally {
-      setIsUploading(false);
     }
   };
 

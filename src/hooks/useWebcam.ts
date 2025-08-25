@@ -1,16 +1,15 @@
-import { useState, useRef, useCallback } from 'react';
+import { useRef, useCallback } from 'react';
 import { APP_CONFIG } from '../constants/config';
+import { useWebcamStore } from '../stores/webcamStore';
 
 export const useWebcam = () => {
-  const [isWebcamActive, setIsWebcamActive] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { isWebcamActive, setWebcamActive, setLoading, setError } = useWebcamStore();
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
   const initializeWebcam = useCallback(async () => {
     console.log('Initializing webcam...');
-    setIsLoading(true);
+    setLoading(true);
     setError(null);
 
     try {
@@ -37,15 +36,15 @@ export const useWebcam = () => {
       await videoRef.current.play();
       console.log('Webcam stream started successfully');
       
-      setIsWebcamActive(true);
+      setWebcamActive(true);
     } catch (err) {
       console.error('Error accessing webcam:', err);
       const errorMessage = err instanceof Error ? err.message : 'Failed to access webcam';
       setError(errorMessage);
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
-  }, []);
+  }, [setLoading, setError, setWebcamActive]);
 
   const stopWebcam = useCallback(() => {
     console.log('Stopping webcam...');
@@ -56,9 +55,9 @@ export const useWebcam = () => {
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
-    setIsWebcamActive(false);
-    setError(null);
-  }, []);
+    setWebcamActive(false);
+    console.log('Webcam stopped');
+  }, [setWebcamActive]);
 
   const capturePhoto = useCallback((): string | null => {
     if (!videoRef.current || !isWebcamActive) {
@@ -81,15 +80,13 @@ export const useWebcam = () => {
   }, [isWebcamActive]);
 
   const retryWebcam = useCallback(() => {
+    console.log('Retrying webcam initialization...');
     setError(null);
     initializeWebcam();
-  }, [initializeWebcam]);
+  }, [setError, initializeWebcam]);
 
   return {
     videoRef,
-    isWebcamActive,
-    isLoading,
-    error,
     initializeWebcam,
     stopWebcam,
     capturePhoto,
