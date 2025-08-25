@@ -5,85 +5,22 @@ import { PreviewPage } from './PreviewPage';
 import { FinishPage } from './FinishPage';
 import { EditLandingPage } from './EditLandingPage';
 import { useNavigationStore } from '../stores/navigationStore';
-import { usePhotoStore } from '../stores/photoStore';
 
 export const App: React.FC = () => {
-  const { currentPage, navigateToWebcam, navigateToPreview, navigateToFinish, navigateToLanding, navigateToEditLanding } = useNavigationStore();
-  const { capturedPhoto, setCapturedPhoto, clearPhoto } = usePhotoStore();
-
-  const handleStartFromLanding = () => {
-    navigateToWebcam();
-  };
-
-  const handleEditFromLanding = () => {
-    navigateToEditLanding();
-  };
-
-
-
-  const handlePhotoCapture = (photoData: string) => {
-    setCapturedPhoto(photoData);
-    navigateToPreview();
-  };
-
-  const handleFinish = () => {
-    navigateToFinish();
-  };
-
-  const handleRetake = () => {
-    navigateToWebcam();
-  };
-
-  const handleReturnHome = () => {
-    clearPhoto();
-    navigateToLanding();
-  };
-
-  const handleGoBack = () => {
-    navigateToLanding();
-  };
-
-  const handleStartFromEdit = () => {
-    navigateToWebcam();
-  };
+  const { currentPage } = useNavigationStore();
 
   const renderCurrentPage = () => {
     switch (currentPage) {
       case 'landing':
-        return (
-          <LandingPage 
-            onStartClick={handleStartFromLanding}
-            onEditClick={handleEditFromLanding}
-          />
-        );
-
+        return <LandingPage />;
       case 'webcam':
-        return (
-          <WebcamPage 
-            onPhotoCapture={handlePhotoCapture}
-            onGoBack={handleGoBack}
-          />
-        );
+        return <WebcamPage />;
       case 'preview':
-        return (
-          <PreviewPage 
-            capturedPhoto={capturedPhoto}
-            onFinish={handleFinish}
-            onRetake={handleRetake}
-          />
-        );
+        return <PreviewPage />;
       case 'finish':
-        return (
-          <FinishPage 
-            onReturnHome={handleReturnHome}
-          />
-        );
+        return <FinishPage />;
       case 'edit-landing':
-        return (
-          <EditLandingPage 
-            onStartClick={handleStartFromEdit}
-          />
-        );
+        return <EditLandingPage />;
       default:
         return null;
     }

@@ -4,15 +4,14 @@ import Button from './Button';
 import { Camera } from 'lucide-react';
 import { APP_CONFIG } from '../constants/config';
 import { useWebcamStore } from '../stores/webcamStore';
+import { usePhotoStore } from '../stores/photoStore';
+import { useNavigationStore } from '../stores/navigationStore';
 
-interface WebcamPageProps {
-  onPhotoCapture: (photoData: string) => void;
-  onGoBack: () => void;
-}
-
-export const WebcamPage: React.FC<WebcamPageProps> = ({ onPhotoCapture, onGoBack }) => {
+export const WebcamPage: React.FC = () => {
   const { videoRef, initializeWebcam, stopWebcam, capturePhoto, retryWebcam } = useWebcam();
   const { isWebcamActive, isLoading, error, countdown, isCapturing, setCountdown, setCapturing } = useWebcamStore();
+  const { setCapturedPhoto } = usePhotoStore();
+  const { navigateToPreview, navigateToLanding } = useNavigationStore();
 
   useEffect(() => {
     // Initialize webcam when component mounts
@@ -36,7 +35,8 @@ export const WebcamPage: React.FC<WebcamPageProps> = ({ onPhotoCapture, onGoBack
           // Capture photo
           const photoData = capturePhoto();
           if (photoData) {
-            onPhotoCapture(photoData);
+            setCapturedPhoto(photoData);
+            navigateToPreview();
           }
           setCapturing(false);
           setCountdown(null);
@@ -64,7 +64,7 @@ export const WebcamPage: React.FC<WebcamPageProps> = ({ onPhotoCapture, onGoBack
             <Button variant="blue" onClick={retryWebcam}>
               Try Again
             </Button>
-            <Button variant="gray" onClick={onGoBack}>
+            <Button variant="gray" onClick={navigateToLanding}>
               Go Back
             </Button>
           </div>

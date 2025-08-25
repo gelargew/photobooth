@@ -4,20 +4,23 @@ import Button from './Button';
 import { uploadPhotoDraft } from '../services/photoApi';
 import { APP_CONFIG, ERROR_MESSAGES } from '../constants/config';
 import { usePhotoStore } from '../stores/photoStore';
+import { useNavigationStore } from '../stores/navigationStore';
 
-interface FinishPageProps {
-	onReturnHome: () => void;
-}
-
-export const FinishPage: React.FC<FinishPageProps> = ({ onReturnHome }) => {
-	const [countdown, setCountdown] = useState(APP_CONFIG.COUNTDOWN_DURATION);
+export const FinishPage: React.FC = () => {
+	const { navigateToLanding } = useNavigationStore();
 	const {
 		capturedPhoto,
 		isUploading,
 		uploadSuccess,
 		uploadError,
 		setUploadStatus,
+		clearPhoto,
 	} = usePhotoStore();
+	const handleReturnHome = () => {
+		clearPhoto();
+		navigateToLanding();
+	};
+	const [countdown, setCountdown] = useState(APP_CONFIG.COUNTDOWN_DURATION);
 
 	useEffect(() => {
 		// Start photo upload when component mounts
@@ -32,7 +35,7 @@ export const FinishPage: React.FC<FinishPageProps> = ({ onReturnHome }) => {
 			setCountdown((prev) => {
 				if (prev <= 1) {
 					clearInterval(interval);
-					// onReturnHome();
+					handleReturnHome();
 					return 0;
 				}
 				return prev - 1;
@@ -40,7 +43,7 @@ export const FinishPage: React.FC<FinishPageProps> = ({ onReturnHome }) => {
 		}, 1000);
 
 		return () => clearInterval(interval);
-	}, [onReturnHome]);
+	}, [handleReturnHome]);
 
 	const handlePhotoUpload = async () => {
 		setUploadStatus({ isUploading: true, uploadError: null });
