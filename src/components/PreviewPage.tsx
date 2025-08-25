@@ -1,4 +1,5 @@
 import React from 'react';
+import Button from './Button';
 
 interface PreviewPageProps {
   capturedPhoto: string;
@@ -12,12 +13,12 @@ export const PreviewPage: React.FC<PreviewPageProps> = ({ capturedPhoto, onFinis
       <img src={capturedPhoto} alt="Captured photo" className="preview-image" />
       
       <div className="preview-controls">
-        <button className="retake-button" onClick={onRetake}>
+        <Button variant="gray" onClick={onRetake}>
           Retake
-        </button>
-        <button className="finish-button" onClick={onFinish}>
+        </Button>
+        <Button variant="blue" onClick={onFinish}>
           Finish
-        </button>
+        </Button>
       </div>
     </div>
   );

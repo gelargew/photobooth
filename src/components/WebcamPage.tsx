@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useWebcam } from '../hooks/useWebcam';
+import Button from './Button';
+import { Camera } from 'lucide-react';
+import { APP_CONFIG } from '../constants/config';
 
 interface WebcamPageProps {
   onPhotoCapture: (photoData: string) => void;
@@ -22,10 +25,10 @@ export const WebcamPage: React.FC<WebcamPageProps> = ({ onPhotoCapture, onGoBack
 
   const handleRecord = () => {
     if (!isWebcamActive || isCapturing) return;
-    
+
     setIsCapturing(true);
-    setCountdown(3);
-    
+    setCountdown(APP_CONFIG.CAPTURE_COUNTDOWN);
+
     const countdownInterval = setInterval(() => {
       setCountdown(prev => {
         if (prev === null || prev <= 1) {
@@ -47,41 +50,41 @@ export const WebcamPage: React.FC<WebcamPageProps> = ({ onPhotoCapture, onGoBack
   return (
     <div className="page webcam-page">
       <video ref={videoRef} className="webcam-video" autoPlay muted />
-      
+
       {isLoading && (
         <div className="webcam-loading">
           <p>Starting camera...</p>
         </div>
       )}
-      
+
       {error && (
         <div className="webcam-error">
           <p>Error: {error}</p>
           <div className="error-actions">
-            <button className="retry-button" onClick={retryWebcam}>
+            <Button variant="blue" onClick={retryWebcam}>
               Try Again
-            </button>
-            <button className="back-button" onClick={onGoBack}>
+            </Button>
+            <Button variant="gray" onClick={onGoBack}>
               Go Back
-            </button>
+            </Button>
           </div>
         </div>
       )}
-      
+
       {countdown !== null && (
         <div className="countdown-overlay">
           <div className="countdown-number">{countdown}</div>
         </div>
       )}
-      
+
       {!isLoading && !error && (
         <div className="webcam-controls">
-          <button 
+          <button
             className={`record-button ${isCapturing ? 'capturing' : ''}`}
             onClick={handleRecord}
             disabled={!isWebcamActive || isCapturing}
           >
-            {isCapturing ? 'Capturing...' : 'Take Photo'}
+            <Camera className="record-icon" />
           </button>
         </div>
       )}

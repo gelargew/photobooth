@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
+import { APP_CONFIG } from '../constants/config';
 
 export const useWebcam = () => {
   const [isWebcamActive, setIsWebcamActive] = useState(false);
@@ -76,7 +77,7 @@ export const useWebcam = () => {
     canvas.height = videoRef.current.videoHeight;
     context.drawImage(videoRef.current, 0, 0);
     
-    return canvas.toDataURL('image/jpeg', 0.9);
+    return canvas.toDataURL(APP_CONFIG.PHOTO_FORMAT, APP_CONFIG.PHOTO_QUALITY);
   }, [isWebcamActive]);
 
   const retryWebcam = useCallback(() => {

@@ -1,28 +1,26 @@
 import React, { useState } from 'react';
 import { LandingPage } from './LandingPage';
-import { GetReadyPage } from './GetReadyPage';
+
 import { WebcamPage } from './WebcamPage';
 import { PreviewPage } from './PreviewPage';
 import { FinishPage } from './FinishPage';
 import { EditLandingPage } from './EditLandingPage';
 
-type PageType = 'landing' | 'get-ready' | 'webcam' | 'preview' | 'finish' | 'edit-landing';
+type PageType = 'landing' | 'webcam' | 'preview' | 'finish' | 'edit-landing';
 
 export const App: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<PageType>('landing');
   const [capturedPhoto, setCapturedPhoto] = useState<string>('');
 
   const handleStartFromLanding = () => {
-    setCurrentPage('get-ready');
+    setCurrentPage('webcam');
   };
 
   const handleEditFromLanding = () => {
     setCurrentPage('edit-landing');
   };
 
-  const handleStartCamera = () => {
-    setCurrentPage('webcam');
-  };
+
 
   const handlePhotoCapture = (photoData: string) => {
     setCapturedPhoto(photoData);
@@ -43,11 +41,11 @@ export const App: React.FC = () => {
   };
 
   const handleGoBack = () => {
-    setCurrentPage('get-ready');
+    setCurrentPage('landing');
   };
 
   const handleStartFromEdit = () => {
-    setCurrentPage('get-ready');
+    setCurrentPage('webcam');
   };
 
   const renderCurrentPage = () => {
@@ -59,12 +57,7 @@ export const App: React.FC = () => {
             onEditClick={handleEditFromLanding}
           />
         );
-      case 'get-ready':
-        return (
-          <GetReadyPage 
-            onStartCamera={handleStartCamera}
-          />
-        );
+
       case 'webcam':
         return (
           <WebcamPage 
@@ -83,6 +76,7 @@ export const App: React.FC = () => {
       case 'finish':
         return (
           <FinishPage 
+            capturedPhoto={capturedPhoto}
             onReturnHome={handleReturnHome}
           />
         );
