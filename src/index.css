@@ -107,6 +107,8 @@ body {
 	align-items: flex-start;
 }
 
+
+
 /* Edit page layout */
 .edit-container {
 	display: flex;
@@ -293,10 +295,16 @@ body {
 }
 
 .action-section {
-	flex-shrink: 0;
+	margin-top: auto;
+	padding-top: 3vh;
 	display: flex;
 	justify-content: center;
-	padding-top: 2vh;
+	gap: 1.5vw;
+}
+
+.action-section .btn-gray,
+.action-section .btn-blue {
+	flex: 1;
 }
 
 .text-overlay {
@@ -312,13 +320,124 @@ body {
 	text-overflow: ellipsis;
 }
 
+.icon-overlay {
+	position: absolute;
+	width: 3vw;
+	height: 3vw;
+	object-fit: contain;
+	z-index: 4;
+	pointer-events: none;
+}
+
 .icon-tools {
 	display: flex;
 	flex-direction: column;
 	height: 100%;
-	justify-content: center;
+	gap: 2vh;
+}
+
+.no-overlay {
+	display: flex;
 	align-items: center;
+	gap: 1.5vw;
+	padding: 2vh 1.5vw;
+	border: 0.2vh solid #e2e8f0;
+	border-radius: 0.8vw;
+	background: #f8fafc;
+	margin-bottom: 2vh;
+}
+
+.no-overlay-icon {
+	font-size: 2.5vw;
+	width: 3vw;
+	height: 3vw;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	background: #e2e8f0;
+}
+
+.no-overlay-text {
+	flex: 1;
+}
+
+.no-overlay-title {
+	font-size: 1.4vw;
+	font-weight: 600;
+	color: var(--text-dark);
+	margin-bottom: 0.5vh;
+}
+
+.no-overlay-subtitle {
+	font-size: 1vw;
+	color: var(--color-gray);
+}
+
+.icon-group {
+	margin-bottom: 3vh;
+}
+
+.group-title {
+	font-size: 1.4vw;
+	font-weight: 600;
+	margin-bottom: 1.5vh;
+	color: var(--text-dark);
+	text-transform: capitalize;
+}
+
+.icon-groups-container {
+	max-height: 65vh;
+	overflow-y: auto;
+	padding-right: 1vh;
+}
+
+.icon-gallery {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 2vh 1.5vw;
+}
+
+.icon-option {
+	width: 100%;
+	aspect-ratio: 2/1;
+	border: 0.3vh solid #e2e8f0;
+	border-radius: 0.8vw;
+	padding: 1vh;
+	cursor: pointer;
+	transition: all 0.2s ease;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	background: white;
+	gap: 0.5vh;
+}
+
+.icon-option:hover {
+	border-color: var(--color-blue);
+	box-shadow: 0 0 0 0.1vw rgba(59, 130, 246, 0.1);
+}
+
+.icon-option.selected {
+	border-color: var(--color-blue);
+	box-shadow: 0 0 0 0.2vw rgba(59, 130, 246, 0.2);
+	background: rgba(59, 130, 246, 0.05);
+}
+
+.icon-thumbnail {
+	height: 50%;
+	width: auto;
+	object-fit: contain;
+}
+
+.icon-name {
+	font-size: 0.9vw;
+	font-weight: 500;
+	color: var(--text-dark);
 	text-align: center;
+	text-transform: capitalize;
+	line-height: 1;
 }
 
 /* Card (glass) container */

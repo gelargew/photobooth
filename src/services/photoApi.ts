@@ -33,39 +33,46 @@ export interface PhotoDraftResponse {
 
 // Convert base64 data URL to File object
 function dataURLtoFile(dataURL: string, filename: string): File {
-  const arr = dataURL.split(',');
-  const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
-  const bstr = atob(arr[1]);
-  let n = bstr.length;
-  const u8arr = new Uint8Array(n);
-  
-  while (n--) {
-    u8arr[n] = bstr.charCodeAt(n);
+  if (!dataURL || typeof dataURL !== 'string') {
+    throw new Error('Invalid data URL: must be a non-empty string');
   }
-  
-  return new File([u8arr], filename, { type: mime });
+
+  if (!dataURL.startsWith('data:')) {
+    throw new Error('Invalid data URL: must start with "data:"');
+  }
+
+  const arr = dataURL.split(',');
+  if (arr.length !== 2) {
+    throw new Error('Invalid data URL format: missing comma separator');
+  }
+
+  const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
+
+  try {
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+
+    return new File([u8arr], filename, { type: mime });
+  } catch (error) {
+    throw new Error(`Failed to decode base64 data: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
 }
 
 export async function uploadPhoto(
-  photoDataUrl: string,
-  frame?: string,
-  iconData?: Array<{ x: number; y: number; iconId: number }>
+  photoDataUrl: string
 ): Promise<PhotoUploadResponse> {
   try {
     const formData = new FormData();
-    
+
     // Convert base64 to file
-    const file = dataURLtoFile(photoDataUrl, `photobooth-${Date.now()}.jpg`);
+    const file = dataURLtoFile(photoDataUrl, `photobooth-composite-${Date.now()}.jpg`);
     formData.append('file', file);
-    
-    if (frame) {
-      formData.append('frame', frame);
-    }
-    
-    if (iconData && iconData.length > 0) {
-      formData.append('iconData', JSON.stringify(iconData));
-    }
-    
+
     const response = await fetch(API_CONFIG.ENDPOINTS.PHOTO_CREATE, {
       method: 'POST',
       headers: {
@@ -73,9 +80,9 @@ export async function uploadPhoto(
       },
       body: formData
     });
-    
+
     const result = await response.json();
-    
+
     if (!response.ok) {
       return {
         success: false,
@@ -83,7 +90,7 @@ export async function uploadPhoto(
         details: result.details
       };
     }
-    
+
     return result;
   } catch (error) {
     console.error('Photo upload error:', error);
@@ -97,11 +104,11 @@ export async function uploadPhoto(
 export async function uploadPhotoDraft(photoDataUrl: string): Promise<PhotoDraftResponse> {
   try {
     const formData = new FormData();
-    
+
     // Convert base64 to file
     const file = dataURLtoFile(photoDataUrl, `photobooth-draft-${Date.now()}.jpg`);
     formData.append('file', file);
-    
+
     const response = await fetch(API_CONFIG.ENDPOINTS.PHOTO_DRAFT_CREATE, {
       method: 'POST',
       headers: {
@@ -109,16 +116,16 @@ export async function uploadPhotoDraft(photoDataUrl: string): Promise<PhotoDraft
       },
       body: formData
     });
-    
+
     const result = await response.json();
-    
+
     if (!response.ok) {
       return {
         success: false,
         error: result.error || 'Draft upload failed'
       };
     }
-    
+
     return result;
   } catch (error) {
     console.error('Photo draft upload error:', error);
