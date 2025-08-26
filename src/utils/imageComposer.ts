@@ -60,9 +60,30 @@ export async function composeImage(
   canvas.height = canvasSize;
 
   try {
-    // Load and draw the base photo
+    // Load and draw the base photo with object-fit: cover behavior
     const baseImage = await loadImage(photoUrl);
-    ctx.drawImage(baseImage, 0, 0, canvasSize, canvasSize);
+    
+    // Calculate dimensions to maintain aspect ratio (object-fit: cover)
+    const imageAspect = baseImage.width / baseImage.height;
+    const canvasAspect = 1; // Square canvas
+    
+    let drawWidth, drawHeight, drawX, drawY;
+    
+    if (imageAspect > canvasAspect) {
+      // Image is wider than canvas - fit to height and crop sides
+      drawHeight = canvasSize;
+      drawWidth = drawHeight * imageAspect;
+      drawX = (canvasSize - drawWidth) / 2;
+      drawY = 0;
+    } else {
+      // Image is taller than canvas - fit to width and crop top/bottom
+      drawWidth = canvasSize;
+      drawHeight = drawWidth / imageAspect;
+      drawX = 0;
+      drawY = (canvasSize - drawHeight) / 2;
+    }
+    
+    ctx.drawImage(baseImage, drawX, drawY, drawWidth, drawHeight);
 
     // Draw frame if provided
     if (frame) {
