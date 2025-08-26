@@ -1,6 +1,6 @@
 # API Documentation
 
-## POST `/api/photo/create`
+## POST `/api/photo`
 
 **Content-Type:** `multipart/form-data`
 **Authentication:** API Key required in `x-api-key` header or `Authorization: Bearer {key}`
@@ -44,7 +44,7 @@
 }
 ```
 
-## POST `/api/photo-draft/create`
+## POST `/api/photo-draft`
 
 **Content-Type:** `multipart/form-data`
 **Authentication:** API Key required in `x-api-key` header or `Authorization: Bearer {key}`
@@ -70,5 +70,39 @@
 ```json
 {
   "error": "Error message"
+}
+```
+
+## GET `/api/photo-draft`
+
+**Authentication:** API Key required in `x-api-key` header or `Authorization: Bearer {key}`
+
+**Description:** Retrieves the latest photo-draft from the database.
+
+**Response:**
+
+**Success (200):**
+```json
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "url": "https://storage.googleapis.com/bucket/photobooth/1234567890-example.jpg",
+    "createdAt": "2024-01-15T10:30:00.000Z"
+  }
+}
+```
+
+**Error (404):**
+```json
+{
+  "error": "No photo drafts found"
+}
+```
+
+**Error (500):**
+```json
+{
+  "error": "Internal server error"
 }
 ```

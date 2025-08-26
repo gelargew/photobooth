@@ -5,6 +5,7 @@ import { PreviewPage } from './PreviewPage';
 import { FinishPage } from './FinishPage';
 import { EditLandingPage } from './EditLandingPage';
 import { EditPage } from './EditPage';
+import { EditFinishPage } from './EditFinishPage';
 import { useNavigationStore } from '../stores/navigationStore';
 
 export const App: React.FC = () => {
@@ -24,6 +25,8 @@ export const App: React.FC = () => {
         return <EditLandingPage />;
       case 'edit':
         return <EditPage />;
+      case 'edit-finish':
+        return <EditFinishPage />;
       default:
         return null;
     }

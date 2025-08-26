@@ -135,3 +135,31 @@ export async function uploadPhotoDraft(photoDataUrl: string): Promise<PhotoDraft
     };
   }
 }
+
+export async function getDraftPhoto(): Promise<PhotoDraftResponse> {
+  try {
+    const response = await fetch(API_CONFIG.ENDPOINTS.PHOTO_DRAFT_GET, {
+      method: 'GET',
+      headers: {
+        'Authorization': API_CONFIG.API_KEY
+      }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      return {
+        success: false,
+        error: result.error || 'Failed to get draft photo'
+      };
+    }
+
+    return result;
+  } catch (error) {
+    console.error('Get draft photo error:', error);
+    return {
+      success: false,
+      error: ERROR_MESSAGES.NETWORK_ERROR
+    };
+  }
+}

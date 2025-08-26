@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Button from './Button';
 import { useNavigationStore } from '../stores/navigationStore';
 import { usePhotoStore } from '../stores/photoStore';
-import { uploadPhoto } from '../services/photoApi';
+import { uploadPhoto, getDraftPhoto } from '../services/photoApi';
 import { composeImage } from '../utils/imageComposer';
 
 type EditStep = 'frame' | 'icons';
@@ -20,16 +20,38 @@ type FrameType = {
 };
 
 export const EditPage: React.FC = () => {
-	const { navigateToPreview, navigateToWebcam } = useNavigationStore();
+	const { navigateToPreview, navigateToWebcam, navigateToEditFinish } = useNavigationStore();
 	const { capturedPhoto, isUploading, setUploadStatus } = usePhotoStore();
 	const [currentStep, setCurrentStep] = useState<EditStep>('frame');
 	const [message, setMessage] = useState('');
 	const [selectedFrame, setSelectedFrame] = useState<FrameType | null>(null);
 	const [selectedIcons, setSelectedIcons] = useState<IconType[]>([]);
+	const [photoToEdit, setPhotoToEdit] = useState<string | null>(null);
+	const [isLoadingPhoto, setIsLoadingPhoto] = useState(true);
+	const [photoError, setPhotoError] = useState<string | null>(null);
 
-	// Use the provided photo URL instead of base64 data
-	const photoToEdit =
-		'https://storage.googleapis.com/general-plabs/photobooth/1756106104720-pexels-moose-photos-170195-1036620.jpg';
+	// Fetch draft photo when component mounts
+	useEffect(() => {
+		const fetchDraftPhoto = async () => {
+			try {
+				setIsLoadingPhoto(true);
+				setPhotoError(null);
+				const result = await getDraftPhoto();
+				
+				if (result.success && result.data?.url) {
+					setPhotoToEdit(result.data.url);
+				} else {
+					setPhotoError(result.error || 'Failed to load photo');
+				}
+			} catch (error) {
+				setPhotoError('Network error occurred');
+			} finally {
+				setIsLoadingPhoto(false);
+			}
+		};
+
+		fetchDraftPhoto();
+	}, []);
 
 	const frames = [
 		{
@@ -100,7 +122,10 @@ export const EditPage: React.FC = () => {
 			// Upload photo when finishing
 			try {
 				// Validate photo URL before composition
-				if (!photoToEdit || !photoToEdit.startsWith('http')) {
+				if (!photoToEdit) {
+					throw new Error('No photo available for editing');
+				}
+				if (!photoToEdit.startsWith('http')) {
 					throw new Error('Invalid photo URL: Photo must be a valid URL');
 				}
 
@@ -146,7 +171,7 @@ export const EditPage: React.FC = () => {
 
 				if (result.success) {
 					setUploadStatus({ isUploading: false, uploadSuccess: true });
-					navigateToPreview();
+					navigateToEditFinish();
 				} else {
 					setUploadStatus({
 						isUploading: false,
@@ -195,7 +220,15 @@ export const EditPage: React.FC = () => {
 				<div className="edit-left-column">
 					<h2 className="photo-title">Your Photo!</h2>
 					<div className="photo-container">
-						<img src={photoToEdit} alt="Your photo" className="photo-preview" />
+						{isLoadingPhoto ? (
+							<div className="loading-state">Loading photo...</div>
+						) : photoError ? (
+							<div className="error-state">Error: {photoError}</div>
+						) : photoToEdit ? (
+							<img src={photoToEdit} alt="Your photo" className="photo-preview" />
+						) : (
+							<div className="no-photo-state">No photo available</div>
+						)}
 						{selectedFrame && (
 							<>
 								<img
@@ -281,7 +314,7 @@ export const EditPage: React.FC = () => {
 								<Button
 									variant="blue"
 									onClick={handleNextStep}
-									disabled={!selectedFrame}
+									disabled={!selectedFrame || isLoadingPhoto || !!photoError || !photoToEdit}
 								>
 									Next
 								</Button>
@@ -343,7 +376,7 @@ export const EditPage: React.FC = () => {
 								<Button variant="gray" onClick={() => setCurrentStep('frame')}>
 									Back
 								</Button>
-								<Button variant="blue" onClick={handleNextStep} disabled={isUploading}>
+								<Button variant="blue" onClick={handleNextStep} disabled={isUploading || isLoadingPhoto || !!photoError || !photoToEdit}>
 									{isUploading ? 'Uploading...' : 'Finish'}
 								</Button>
 							</div>
