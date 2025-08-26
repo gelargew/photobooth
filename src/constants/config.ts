@@ -6,8 +6,8 @@
 // API Configuration
 export const API_CONFIG = {
   // Base URL for the API
-  // BASE_URL: 'https://photobooth-be-five.vercel.app',
-  BASE_URL: 'http://localhost:3000',
+  BASE_URL: 'https://photobooth-be-five.vercel.app',
+  // BASE_URL: 'http://localhost:3000',
 
   // API Endpoints
   get ENDPOINTS() {

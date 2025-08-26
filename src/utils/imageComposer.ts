@@ -4,12 +4,14 @@
 
 export interface IconOverlay {
   filename: string;
+  src: string;
   x: number;
   y: number;
 }
 
 export interface FrameOverlay {
   filename: string;
+  src: string;
   text?: {
     content: string;
     x: number;
@@ -87,7 +89,7 @@ export async function composeImage(
 
     // Draw frame if provided
     if (frame) {
-      const frameImage = await loadImage(`./assets/frames/${frame.filename}`);
+      const frameImage = await loadImage(frame.src);
       ctx.drawImage(frameImage, 0, 0, canvasSize, canvasSize);
 
       // Draw text message if provided and frame has text configuration
@@ -105,7 +107,7 @@ export async function composeImage(
 
     // Draw icons
     for (const icon of icons) {
-      const iconImage = await loadImage(`./assets/icons/${icon.filename}`);
+      const iconImage = await loadImage(icon.src);
       const iconSize = 60; // Standard icon size in pixels
       const iconX = (icon.x / 100) * canvasSize - iconSize / 2;
       const iconY = (icon.y / 100) * canvasSize - iconSize / 2;

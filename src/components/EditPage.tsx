@@ -5,10 +5,33 @@ import { usePhotoStore } from '../stores/photoStore';
 import { uploadPhoto, getDraftPhoto } from '../services/photoApi';
 import { composeImage } from '../utils/imageComposer';
 
+// Import frame assets
+import frame1 from '../../assets/frames/frame1.png';
+import frame2 from '../../assets/frames/frame2.png';
+import frame3 from '../../assets/frames/frame3.png';
+import frame4 from '../../assets/frames/frame4.png';
+import frame5 from '../../assets/frames/frame5.png';
+
+// Import demo frame assets for thumbnails
+import demoFrame1 from '../../assets/frames/demo/frame1.png';
+import demoFrame2 from '../../assets/frames/demo/frame2.png';
+import demoFrame3 from '../../assets/frames/demo/frame3.png';
+import demoFrame4 from '../../assets/frames/demo/frame4.png';
+import demoFrame5 from '../../assets/frames/demo/frame5.png';
+
+// Import icon assets
+import heartIcon from '../../assets/icons/heart.png';
+import starIcon from '../../assets/icons/star.png';
+import sparkleIcon from '../../assets/icons/sparkle.png';
+import moonIcon from '../../assets/icons/moon.png';
+import sunIcon from '../../assets/icons/sun.png';
+import plabsIcon from '../../assets/icons/plabs.png';
+
 type EditStep = 'frame' | 'icons';
 
 type IconType = {
 	filename: string;
+	src: string;
 	group: string;
 	x: number;
 	y: number;
@@ -16,6 +39,8 @@ type IconType = {
 
 type FrameType = {
 	filename: string;
+	src: string;
+	demoSrc: string;
 	text: { x: number; y: number; size: number; color: string };
 };
 
@@ -37,7 +62,7 @@ export const EditPage: React.FC = () => {
 				setIsLoadingPhoto(true);
 				setPhotoError(null);
 				const result = await getDraftPhoto();
-				
+
 				if (result.success && result.data?.url) {
 					setPhotoToEdit(result.data.url);
 				} else {
@@ -56,63 +81,80 @@ export const EditPage: React.FC = () => {
 	const frames = [
 		{
 			filename: 'frame1.png',
-			text: { x: 50, y: 20, size: 1.5, color: '#ffffff' },
+			src: frame1,
+			demoSrc: demoFrame1,
+			text: { x: 3, y: 92, size: 1.2, color: '#000000' },
 		},
 		{
 			filename: 'frame2.png',
-			text: { x: 50, y: 85, size: 1.2, color: '#000000' },
+			src: frame2,
+			demoSrc: demoFrame2,
+			text: { x: 3, y: 67, size: 1.2, color: '#ffffff' },
 		},
 		{
 			filename: 'frame3.png',
-			text: { x: 50, y: 15, size: 1.8, color: '#ffffff' },
+			src: frame3,
+			demoSrc: demoFrame3,
+			text: { x: 3, y: 79   , size: 1.2, color: '#ffffff' },
 		},
 		{
 			filename: 'frame4.png',
-			text: { x: 50, y: 75, size: 1.4, color: '#333333' },
+			src: frame4,
+			demoSrc: demoFrame4,
+			text: { x: 7, y: 80   , size: 1.2, color: '#000000' },
 		},
 		{
 			filename: 'frame5.png',
-			text: { x: 50, y: 90, size: 1.3, color: '#ffffff' },
+			src: frame5,
+			demoSrc: demoFrame5,
+			text: { x: 12, y: 84  , size: 1.2, color: '#ffffff' },
 		},
 	];
 
 	const icons = [
+    {
+			filename: 'plabs.png',
+			src: plabsIcon,
+			group: 'event',
+			x: 90,
+			y: 28,
+		},
 		{
 			filename: 'heart.png',
+			src: heartIcon,
 			group: 'sticker',
 			x: 20,
 			y: 20,
 		},
 		{
 			filename: 'star.png',
+			src: starIcon,
 			group: 'sticker',
 			x: 80,
 			y: 20,
 		},
 		{
 			filename: 'sparkle.png',
-			group: 'mood',
+			src: sparkleIcon,
+			group: 'sticker',
 			x: 20,
-			y: 80,
+			y: 40,
 		},
 		{
 			filename: 'moon.png',
+			src: moonIcon,
 			group: 'mood',
-			x: 80,
-			y: 80,
+			x: 40,
+			y: 30,
 		},
 		{
 			filename: 'sun.png',
+			src: sunIcon,
 			group: 'mood',
-			x: 50,
-			y: 50,
-		},
-		{
-			filename: 'plabs.png',
-			group: 'event',
-			x: 50,
+			x: 60,
 			y: 30,
 		},
+
 	];
 
 	const handleNextStep = async () => {
@@ -135,6 +177,7 @@ export const EditPage: React.FC = () => {
 				const frameOverlay = selectedFrame
 					? {
 							filename: selectedFrame.filename,
+							src: selectedFrame.src,
 							text: message
 								? {
 										content: message,
@@ -149,6 +192,7 @@ export const EditPage: React.FC = () => {
 
 				const iconOverlays = selectedIcons.map((icon) => ({
 					filename: icon.filename,
+					src: icon.src,
 					x: icon.x,
 					y: icon.y,
 				}));
@@ -230,12 +274,12 @@ export const EditPage: React.FC = () => {
 							<div className="no-photo-state">No photo available</div>
 						)}
 						{selectedFrame && (
-							<>
-								<img
-									src={`./assets/frames/${selectedFrame.filename}`}
-									alt="Selected frame"
-									className="frame-overlay"
-								/>
+						<>
+							<img
+								src={selectedFrame.src}
+								alt="Selected frame"
+								className="frame-overlay"
+							/>
 								{message && (
 									<div
 										className="text-overlay"
@@ -244,7 +288,7 @@ export const EditPage: React.FC = () => {
 											top: `${selectedFrame.text.y}%`,
 											fontSize: `${selectedFrame.text.size}vw`,
 											color: selectedFrame.text.color,
-											transform: 'translate(-50%, -50%)',
+											transform: 'translateY(-50%)',
 										}}
 									>
 										{message}
@@ -253,7 +297,7 @@ export const EditPage: React.FC = () => {
 								{selectedIcons.map((icon, index) => (
 									<img
 										key={`${icon.filename}-${index}`}
-										src={`./assets/icons/${icon.filename}`}
+										src={icon.src}
 										alt={`Icon ${icon.filename}`}
 										className="icon-overlay"
 										style={{
@@ -292,20 +336,20 @@ export const EditPage: React.FC = () => {
 								<div className="frame-gallery-container">
 									<div className="frame-gallery">
 										{frames.map((frame) => (
-											<div
-												key={frame.filename}
-												className={`frame-option ${
-													selectedFrame?.filename === frame.filename ? 'selected' : ''
-												}`}
-												onClick={() => handleFrameSelect(frame)}
-											>
-												<img
-													src={`./assets/frames/${frame.filename}`}
-													alt={`Frame ${frame.filename}`}
-													className="frame-thumbnail"
-												/>
-											</div>
-										))}
+																		<div
+																			key={frame.filename}
+																			className={`frame-option ${
+																				selectedFrame?.filename === frame.filename ? 'selected' : ''
+																			}`}
+																			onClick={() => handleFrameSelect(frame)}
+																		>
+																			<img
+																				src={frame.demoSrc}
+																				alt={`Frame ${frame.filename}`}
+																				className="frame-thumbnail"
+																			/>
+																		</div>
+																	))}
 									</div>
 								</div>
 							</div>
@@ -348,25 +392,25 @@ export const EditPage: React.FC = () => {
 										</h4>
 										<div className="icon-gallery">
 											{groupIcons.map((icon) => (
-												<div
-													key={icon.filename}
-													className={`icon-option ${
-														selectedIcons.some((i) => i.filename === icon.filename)
-															? 'selected'
-															: ''
-													}`}
-													onClick={() => handleIconSelect(icon)}
-												>
-													<img
-														src={`./assets/icons/${icon.filename}`}
-														alt={`${group} ${icon.filename}`}
-														className="icon-thumbnail"
-													/>
-													<span className="icon-name">
-														{icon.filename.replace('.png', '')}
-													</span>
-												</div>
-											))}
+														<div
+															key={icon.filename}
+															className={`icon-option ${
+																selectedIcons.some((i) => i.filename === icon.filename)
+																	? 'selected'
+																	: ''
+															}`}
+															onClick={() => handleIconSelect(icon)}
+														>
+															<img
+																src={icon.src}
+																alt={`${group} ${icon.filename}`}
+																className="icon-thumbnail"
+															/>
+															<span className="icon-name">
+																{icon.filename.replace('.png', '')}
+															</span>
+														</div>
+													))}
 										</div>
 									</div>
 								))}

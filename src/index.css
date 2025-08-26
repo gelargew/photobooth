@@ -310,14 +310,14 @@ body {
 .text-overlay {
 	position: absolute;
 	font-weight: 700;
-	text-align: center;
+	text-align: left;
 	pointer-events: none;
 	z-index: 3;
 	text-shadow: 0 0.1vh 0.3vh rgba(0, 0, 0, 0.3);
-	white-space: nowrap;
-	max-width: 90%;
-	overflow: hidden;
-	text-overflow: ellipsis;
+	white-space: pre-wrap;
+	max-width: 75%;
+	word-wrap: break-word;
+	overflow-wrap: break-word;
 }
 
 .icon-overlay {
