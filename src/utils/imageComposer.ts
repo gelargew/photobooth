@@ -96,12 +96,20 @@ export async function composeImage(
       if (message && frame.text) {
         ctx.font = `${frame.text.size * 16}px Arial`; // Convert vw to px approximation
         ctx.fillStyle = frame.text.color;
-        ctx.textAlign = 'center';
+        ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         
         const textX = (frame.text.x / 100) * canvasSize;
         const textY = (frame.text.y / 100) * canvasSize;
-        ctx.fillText(message, textX, textY);
+        
+        // Handle multi-line text
+        const lines = message.split('\n');
+        const lineHeight = frame.text.size * 16 * 1.2; // Add line spacing
+        
+        lines.forEach((line, index) => {
+          const yOffset = (index - (lines.length - 1) / 2) * lineHeight;
+          ctx.fillText(line, textX, textY + yOffset);
+        });
       }
     }
 
